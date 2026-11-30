@@ -1,0 +1,86 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { --accent: #00A99D; }
+html, body, #root { height: 100%; }
+body { margin: 0; font-family: 'Hanken Grotesk', system-ui, sans-serif; color: #1B1038; background: #F4F0FF; -webkit-font-smoothing: antialiased; }
+.portal-driver { --accent: #00A99D; }
+.portal-host { --accent: #FFB400; }
+.portal-admin { --accent: #FF2E7E; }
+:focus-visible { outline: 3px solid #FFB400; outline-offset: 2px; }
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 font-semibold text-sm transition active:scale-[.97] disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-ink { @apply btn bg-ink text-white hover:bg-grape; }
+  .btn-accent { @apply btn text-ink; background: var(--accent); }
+  .btn-ghost { @apply btn border border-line bg-white text-ink hover:border-ink; }
+  .field { @apply w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-ink/40; }
+  .chip { @apply inline-flex items-center rounded-full border border-line bg-white px-3 py-1 text-xs font-semibold; }
+  .chip-on { @apply border-ink bg-ink text-white; }
+  .label { @apply mb-1 block text-xs font-semibold text-ink/60; }
+}
+
+/* ---------- map pins & clusters ---------- */
+.pin { width: 32px; height: 32px; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); border: 2.5px solid #fff; box-shadow: 0 3px 10px rgba(27,16,56,.35); cursor: pointer; display: grid; place-items: center; transition: transform .15s, opacity .15s; position: relative; }
+.pin > span { transform: rotate(45deg); font-size: 11px; font-weight: 800; color: #fff; line-height: 1; }
+.pin.dc { background: #FF2E7E; }
+.pin.ac { background: #00A99D; }
+.pin.res { border-radius: 10px; transform: rotate(0deg); background: #059669; border-color: #fff; }
+.pin.res > span { transform: rotate(0deg); font-size: 12px; }
+.pin.res.sel { transform: scale(1.3); }
+.pin.comm { border-radius: 10px; transform: rotate(0deg); background: #0284c7; border-color: #fff; }
+.pin.comm > span { transform: rotate(0deg); font-size: 12px; }
+.pin.comm.sel { transform: scale(1.3); }
+.pin.ocm { background: #f8fafc; border-color: #475569; border-style: dashed; }
+.pin.ocm > span { color: #334155; }
+.pin.dim { opacity: .32; }
+.pin.sel { transform: rotate(-45deg) scale(1.35); z-index: 7; }
+.pin.hl { box-shadow: 0 0 0 5px rgba(255,180,0,.9), 0 4px 12px rgba(27,16,56,.4); z-index: 6; }
+.pin.hl::after, .stop-pulse::after { content: ''; position: absolute; inset: -6px; border-radius: 9999px; border: 2.5px solid #FFB400; animation: pinpulse 1.5s ease-out infinite; pointer-events: none; }
+
+.pin-avail { position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 9999px; border: 1.5px solid #fff; transform: rotate(45deg); }
+.pin.res .pin-avail, .pin.comm .pin-avail { transform: rotate(0deg); }
+.pin-avail.available { background: #16a34a; }
+.pin-avail.occupied { background: #f59e0b; }
+.pin-avail.unavailable { background: #ef4444; }
+.pin-avail.unknown { background: #94a3b8; }
+
+.cluster-pin { width: 38px; height: 38px; border-radius: 9999px; background: #1B1038; color: #FFB400; border: 3px solid #fff; font-weight: 800; font-size: 13px; display: grid; place-items: center; box-shadow: 0 4px 14px rgba(27,16,56,.4); cursor: pointer; transition: transform .15s; }
+.cluster-pin:hover { transform: scale(1.1); }
+
+.stop { width: 34px; height: 34px; border-radius: 50%; background: #FFB400; color: #1B1038; font-weight: 800; border: 3px solid #1B1038; display: grid; place-items: center; font-size: 13px; box-shadow: 0 4px 14px rgba(27,16,56,.35); position: relative; }
+.stop-rec { background: #FFB400; box-shadow: 0 0 0 4px rgba(255,180,0,.35), 0 4px 14px rgba(27,16,56,.4); }
+.stop-rec::before { content: '★'; position: absolute; top: -9px; right: -6px; width: 16px; height: 16px; border-radius: 9999px; background: #1B1038; color: #FFB400; font-size: 9px; display: grid; place-items: center; border: 1.5px solid #fff; }
+
+.endpoint { width: 28px; height: 28px; border-radius: 9999px; color: #fff; font-weight: 800; font-size: 12px; display: grid; place-items: center; border: 3px solid #fff; box-shadow: 0 4px 12px rgba(27,16,56,.35); position: relative; }
+.endpoint-origin { background: #16a34a; }
+.endpoint-origin::after { content: ''; position: absolute; inset: -6px; border-radius: 9999px; background: rgba(22,163,74,.35); animation: originpulse 1.6s ease-out infinite; z-index: -1; }
+.endpoint-dest { background: #dc2626; animation: destbob 1.8s ease-in-out infinite; }
+.endpoint-dest::after { content: ''; position: absolute; inset: -5px; border-radius: 9999px; border: 2px solid rgba(220,38,38,.55); animation: pinpulse 1.8s ease-out infinite; }
+
+.ev-marker { width: 32px; height: 32px; border-radius: 9999px; background: #1B1038; border: 2.5px solid #FFB400; color: #FFB400; display: grid; place-items: center; box-shadow: 0 4px 14px rgba(27,16,56,.45); pointer-events: none; transition: transform 60ms linear; }
+
+@keyframes pinpulse { 0% { transform: scale(.85); opacity: .95; } 100% { transform: scale(1.65); opacity: 0; } }
+@keyframes originpulse { 0% { transform: scale(.8); opacity: .85; } 100% { transform: scale(2); opacity: 0; } }
+@keyframes destbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.maplibregl-ctrl-attrib { font-size: 10px !important; }
+
+/* ---------- landing ---------- */
+.hero-title { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; letter-spacing: -0.035em; line-height: .92; font-size: clamp(3rem, 9.2vw, 8.6rem); }
+.route-line { stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: draw 3.2s .3s cubic-bezier(.6,.05,.2,1) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.ping { animation: ping 2.4s ease-out infinite; transform-origin: center; transform-box: fill-box; }
+@keyframes ping { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(2.4); opacity: 0; } }
+.genie-panel { position: absolute; inset: 0; will-change: clip-path; }
+@media (prefers-reduced-motion: reduce) {
+  .route-line { animation: none; stroke-dashoffset: 0; }
+  .ping { animation: none; opacity: .4; }
+}
+
+/* ---------- copilot ---------- */
+.mic-pulse { animation: micpulse 1.2s ease-out infinite; }
+@keyframes micpulse { 0% { box-shadow: 0 0 0 0 rgba(255,46,126,.55); } 100% { box-shadow: 0 0 0 22px rgba(255,46,126,0); } }
+.bar-grow { transform-origin: bottom; animation: grow .6s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.scroll-thin::-webkit-scrollbar { width: 8px; } .scroll-thin::-webkit-scrollbar-thumb { background: #cfc3f2; border-radius: 8px; }
